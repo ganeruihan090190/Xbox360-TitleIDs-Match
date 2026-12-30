@@ -1,0 +1,22 @@
+{
+  "name": "xbox360-title-ids-checker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Xbox 360 Title IDs Checker — cari Title ID, lihat detail lengkap, filter, favorit, dan compare.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:data": "node scripts/build-data.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1"
+  }
+}

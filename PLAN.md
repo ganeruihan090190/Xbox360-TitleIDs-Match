@@ -1,6 +1,6 @@
 # Rencana Pengembangan UI — Xbox 360 Title IDs Checker
 
-Status: **Draft persetujuan** (belum ada kode aplikasi yang diubah)
+Status: **Selesai diimplementasikan** — lihat checklist Tahap 1–5 dan catatan implementasi di bagian akhir.
 
 ## 1. Tujuan
 
@@ -34,10 +34,10 @@ Mengubah halaman statis sederhana menjadi web app pencarian Title ID Xbox 360 ya
 
 ```
 360-title-IDs-checker/
-├─ index.html                  # entry Vite (menggantikan index.html lama)
+├─ index.html                  # entry Vite (shell HTML: header, hero search, workspace 3 kolom, drawer)
 ├─ package.json
-├─ vite.config.js
-├─ README.md                   # cara jalanin & build
+├─ vite.config.js              # base './' + plugin Tailwind v4
+├─ README.md                   # cara jalanin, build data, deploy
 ├─ public/
 │  └─ data/
 │     ├─ catalog.json          # 5.639 ID ringkas → search + filter + list
@@ -45,25 +45,23 @@ Mengubah halaman statis sederhana menjadi web app pencarian Title ID Xbox 360 ya
 ├─ scripts/
 │  └─ build-data.mjs           # Title-IDs.json + SQLite → catalog.json + details.json
 ├─ src/
-│  ├─ main.js                  # bootstrap aplikasi
-│  ├─ style.css                # Tailwind + design tokens (@theme)
+│  ├─ main.js                  # bootstrap, state, loader data, URL sync, event, keyboard
+│  ├─ style.css                # Tailwind + design tokens (@theme) + komponen custom
 │  ├─ lib/
-│  │  ├─ data.js               # load catalog & details, cache
-│  │  ├─ search.js             # normalisasi, search, filter, sort
-│  │  ├─ store.js              # state tunggal + subscribe
+│  │  ├─ search.js             # normalisasi, search, filter, sort, facet
 │  │  ├─ storage.js            # localStorage (favorit, riwayat, compare)
-│  │  └─ utils.js              # debounce, clipboard, csv, url sync, toast
+│  │  └─ utils.js              # debounce, clipboard, highlight, csv, download
 │  └─ ui/
-│     ├─ header.js
-│     ├─ search.js
-│     ├─ filters.js
-│     ├─ results.js
-│     ├─ detail.js
-│     ├─ compare.js
-│     └─ toast.js
+│     ├─ icons.js              # ikon SVG inline
+│     ├─ filters.js            # panel filter (desktop & drawer mobile)
+│     ├─ results.js            # daftar kartu hasil, chip filter, empty state
+│     ├─ detail.js             # panel detail: metadata, varian, detail teknis
+│     ├─ compare.js            # compare tray + modal perbandingan
+│     └─ toast.js              # notifikasi toast
 ├─ json/Title-IDs.json         # sumber (tidak diubah)
 ├─ MobCatsOGXboxTitleIDs.db    # sumber (tidak diubah)
-└─ PLAN.md
+├─ PLAN.md
+└─ .gitignore
 ```
 
 ## 5. Pipeline Data (`scripts/build-data.mjs`)
@@ -193,42 +191,42 @@ Dijalankan dengan `npm run build:data`. Output di-commit ke repo supaya `npm run
 
 - **State aplikasi** (in-memory): `query`, `filters`, `sort`, `selectedId`, `favorites`, `compare`, `history`, `view`.
 - **`localStorage`:** `x360:favorites`, `x360:history`, `x360:compare`.
-- **URL params:** `id`, `q`, `fav`, `compare`, `region`, `rating`, `media`, `publisher`.
+- **URL params:** `id`, `q`, `fav`, `compare`, `region`, `rating`, `media`, `publisher`, `sort`.
 - **Data:** `catalog.json` di-load sekali saat start. `details.json` di-load saat pertama kali detail dibuka (lalu di-cache; opsional prefetch setelah idle).
 
 ## 7. Tahapan Implementasi
 
 ### Tahap 1 — Fondasi & data
-- [ ] `git init` + commit awal kondisi lama (backup aman), `.gitignore` (`node_modules`, `dist`).
-- [ ] Setup Vite + Tailwind v4 + font.
-- [ ] Tulis `scripts/build-data.mjs` + `npm run build:data`.
-- [ ] Verifikasi output: total 5.639, detail 1.162, validasi lolos, cek ukuran file & gzip.
+- [x] `git init` + commit awal kondisi lama (backup aman), `.gitignore` (`node_modules`, `dist`).
+- [x] Setup Vite + Tailwind v4 + font (`@fontsource-variable/inter`, `@fontsource/jetbrains-mono`).
+- [x] Tulis `scripts/build-data.mjs` + `npm run build:data`.
+- [x] Verifikasi output: total 5.639, detail 1.162, validasi lolos, cek ukuran file & gzip (`catalog.json` 643,7 KB / gzip ~90,5 KB; `details.json` 1.678 KB / gzip ~234,8 KB).
 
 ### Tahap 2 — Logika inti
-- [ ] `data.js`: loader catalog + details.
-- [ ] `search.js`: normalisasi, pencarian, filter, sort, hitungan hasil.
-- [ ] `store.js` + `storage.js`: state, persistensi, sinkronisasi URL.
-- [ ] Cek logika lewat beberapa kasus: ID exact, prefix, nama multi-kata, filter kosong vs aktif, ID JSON-only vs DB-only.
+- [x] Loader catalog + details (lazy saat detail dibuka + prefetch setelah idle) di `src/main.js`.
+- [x] `search.js`: normalisasi, pencarian (ID exact/prefix + nama/publisher/alias, multi-kata, tahan diakritik), filter, sort, facet count.
+- [x] `storage.js` + state & sinkronisasi URL (`history.replaceState`) di `src/main.js`.
+- [x] Cek logika lewat beberapa kasus: ID exact, prefix, nama multi-kata, filter kosong vs aktif, ID JSON-only vs DB-only.
 
 ### Tahap 3 — UI utama
-- [ ] Design tokens, layout, header, hero search.
-- [ ] Sidebar filter + chip filter aktif.
-- [ ] Daftar hasil + kartu + state loading/error/empty.
-- [ ] Panel detail (ringkasan, varian, bagian teknis, copy).
-- [ ] Responsif mobile/tablet.
+- [x] Design tokens (`@theme`), layout grid 3 kolom, header, hero search.
+- [x] Sidebar filter + chip filter aktif.
+- [x] Daftar hasil + kartu + state loading/error/empty + tombol muat lebih banyak.
+- [x] Panel detail (ringkasan, varian, bagian teknis, copy, share).
+- [x] Responsif mobile/tablet (drawer filter kiri & drawer detail kanan).
 
 ### Tahap 4 — Fitur lanjutan
-- [ ] Favorit + filter favorit.
-- [ ] Compare tray + modal perbandingan.
-- [ ] Export CSV.
-- [ ] Riwayat pencarian, shortcut keyboard, toast.
-- [ ] Share link + restore state dari URL.
+- [x] Favorit + filter favorit.
+- [x] Compare tray + modal perbandingan (highlight baris berbeda).
+- [x] Export CSV (hasil terfilter aktif, termasuk nama lain & jumlah varian).
+- [x] Riwayat pencarian, shortcut keyboard, toast.
+- [x] Share link + restore state dari URL.
 
 ### Tahap 5 — Polish & rilis
-- [ ] Audit aksesibilitas & keyboard, `prefers-reduced-motion`.
-- [ ] Cek performa (ukuran load awal, waktu render 5.639 hasil).
-- [ ] `npm run build`, uji `dist/` lewat `npm run preview`.
-- [ ] README singkat (cara jalankan, build data, deploy).
+- [x] Audit aksesibilitas & keyboard (skip link, aria-live, focus-visible, focus trap modal, `prefers-reduced-motion`).
+- [x] Cek performa (JS 58,9 KB / gzip 17,9 KB; CSS 107,2 KB / gzip 36,4 KB; data detail tidak di-load di awal).
+- [x] `npm run build`, uji `dist/` (preview statis + 96 pengujian browser headless desktop/mobile/tablet + 7 pengujian error state/retry, tanpa error console).
+- [x] README singkat (cara jalankan, build data, deploy).
 
 ## 8. Default yang Aku Pakai (koreksi kalau tidak setuju)
 
@@ -237,4 +235,14 @@ Dijalankan dengan `npm run build:data`. Output di-commit ke repo supaya `npm run
 - Semua data user (favorit, riwayat, compare) hanya di `localStorage`, tanpa akun/backend.
 - Data hasil generate (`public/data/*.json`) ikut disimpan di repo supaya langsung bisa dijalankan tanpa build ulang.
 - Nama utama memakai nama dari DB kalau tersedia; nama dari JSON tetap jadi alias pencarian.
-- Deploy static (Netlify/Vercel/GitHub Pages); kalau pakai GitHub Pages subpath, `base` di Vite disesuaikan.
+- Deploy static (Netlify/Vercel/GitHub Pages); `vite.config.js` memakai `base: './'` sehingga hasil build bisa ditaruh di root maupun subpath tanpa diubah.
+
+## 9. Catatan Implementasi Akhir
+
+- State, loader data (catalog sekali di awal; details lazy + prefetch saat idle), sinkronisasi URL, dan event delegation digabung di `src/main.js` — tidak ada `data.js`, `store.js`, `header.js`, atau `search.js` terpisah di `src/ui/` karena shell HTML ada di `index.html`.
+- Opsi filter mengikuti nilai yang benar-benar ada di data: Region (`USA / Canada`, `Japan`, `PAL`), Rating (`RP - ALL`, `E - Everyone`, `T - Teen`, `M - Mature`), Media (`XBOX DVD`, `Chihiro_MEDIA_BOARD + XBOX DVD`, `NONSECURE_MODE? + XBOX DVD`, `CD`), dan 108 Publisher (bisa dicari). Toggle terpisah "Hanya yang punya detail lengkap" tidak dibuat; filter publisher/region/rating/media otomatis hanya berlaku untuk 1.162 ID berdetail, dan panel filter mencantumkan catatan tersebut.
+- Sort yang tersedia: Relevansi, Nama A–Z, Nama Z–A, Title ID (`id-asc`).
+- Export CSV berisi 10 kolom: `Title ID, Nama, Nama Lain, Publisher, Region, Rating, Media Type, Sumber, Punya Detail, Jumlah Varian` (8 kolom wajib + 2 kolom tambahan).
+- Daftar hasil memakai pagination "Muat lebih banyak" (`PAGE_SIZE = 60`) supaya render awal 5.639 judul tetap ringan; export CSV & hitungan filter tetap memakai seluruh hasil terfilter.
+- Panel sticky filter & detail dibatasi `max-h-[calc(100vh-11rem)]` dan kolom hasil diberi `min-h-[calc(100vh-6rem)]` agar tidak terpotong di bawah header saat halaman di-scroll dan hasil sedikit.
+- Verifikasi: `npm run build` sukses; pengujian browser headless (Edge) 96 cek lulus untuk load awal, search, detail & varian, copy/share, filter + chip, favorit + persist reload, compare + modal, export CSV, riwayat + keyboard, deep link, serta layout mobile 390px dan tablet 768px; 7 cek tambahan lulus untuk error state + tombol coba lagi (catalog & details).
