@@ -1,0 +1,51 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome...</title>
+</head>
+<body>
+    <h1>Welcome to Xbox 360 IDs Checker</h1>
+    
+    <label for="check">Search for ID: </label>
+    <input type="text" id="check" placeholder="Search IDs...">
+    <input type="button" id="find" value="Find">
+
+    <br>
+
+    <p>Game result: </p>
+    <p id="show">show</p>
+
+    <script>
+        async function jsonLoad() {
+            try {
+                const input = document.getElementById('check').value;
+
+                const response = await fetch("json/Title-IDs.json");
+                const titles = await response.json();
+
+                const result = titles.find(item => item.titleid == input);
+
+                displayID(result);
+                
+            } catch (error) {
+                console.error(error);
+                document.getElementById('show').innerText = "Sedang Loading";
+            }
+        }
+
+        document.getElementById('find').addEventListener("click", jsonLoad);
+
+        function displayID(result) {
+            if (!result) {
+                document.getElementById('show').innerText = "tidak ditemukan";
+                return;
+            }
+
+            document.getElementById('show').innerText = result.title;
+            
+        }        
+    </script>
+    
+</body>
+</html>
